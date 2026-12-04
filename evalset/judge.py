@@ -19,6 +19,8 @@ from evalset.sandbox import ROOT
 RESULTS = ROOT / "results"
 RUBRIC = (ROOT / "rubric" / "RUBRIC.md").read_text()
 RUBRIC_VERSION = re.search(r"^Version:\s*(\S+)", RUBRIC, re.M).group(1)
+# runs graded under a later rubric go to their own file, so a resumed run never mixes versions
+RUN_SUFFIX = "" if RUBRIC_VERSION == "1.0" else f"_rubric{RUBRIC_VERSION}"
 
 GRADE_PROMPT = """You grade a model's review of a data science worked answer using this rubric.
 
@@ -84,7 +86,7 @@ def load(name):
 def grade(judge):
     cases = {c["case_id"]: c for c in load(ROOT / "prompts" / "worked_answers.jsonl")}
     reviews = load(RESULTS / "reviews.jsonl")
-    out_path = RESULTS / f"judge_grades_{slug(judge)}.jsonl"
+    out_path = RESULTS / f"judge_grades_{slug(judge)}{RUN_SUFFIX}.jsonl"
     done = {(r["model"], r["review_id"]) for r in load(out_path)} if out_path.exists() else set()
     cache = Cache(RESULTS / "cache" / f"grade_{slug(judge)}.jsonl")
     for r in reviews:
@@ -112,7 +114,7 @@ def grade_v2(judge):
     """Rubric score built from the parsed verdict plus one yes/no judge call (none for SOUND verdicts)."""
     cases = {c["case_id"]: c for c in load(ROOT / "prompts" / "worked_answers.jsonl")}
     reviews = load(RESULTS / "reviews.jsonl")
-    out_path = RESULTS / f"judge_v2_grades_{slug(judge)}.jsonl"
+    out_path = RESULTS / f"judge_v2_grades_{slug(judge)}{RUN_SUFFIX}.jsonl"
     done = {(r["model"], r["review_id"]) for r in load(out_path)} if out_path.exists() else set()
     cache = Cache(RESULTS / "cache" / f"grade_v2_{slug(judge)}.jsonl")
     for r in reviews:

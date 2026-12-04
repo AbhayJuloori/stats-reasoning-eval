@@ -89,3 +89,14 @@ def test_report_skips_runs_graded_under_another_rubric(tmp_path, monkeypatch):
     monkeypatch.setattr(jr, "RESULTS", tmp_path)
     rep = report(make_split())
     assert "skipped" in rep["judges"]["judge_grades_x"]
+
+
+def test_report_refuses_hand_grades_from_another_rubric(tmp_path, monkeypatch):
+    import evalset.judge_report as jr
+
+    (tmp_path / "hand_grades.jsonl").write_text(json.dumps(
+        {"model": "m", "review_id": "peeking_01_flawed", "planted": "peeking", "score": 2,
+         "rubric_version": "0.9"}) + "\n")
+    monkeypatch.setattr(jr, "RESULTS", tmp_path)
+    with pytest.raises(SystemExit):
+        report(make_split())

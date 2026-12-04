@@ -106,8 +106,13 @@ def score_split(pairs: list[dict]) -> dict:
 
 
 def report(split: dict) -> dict:
-    hand = {(h["model"], h["review_id"]): h for h in load(RESULTS / "hand_grades.jsonl")}
+    hand_rows = load(RESULTS / "hand_grades.jsonl")
     out = {"split": split, "rubric": rubric_version(), "judges": {}}
+    hand_versions = {h.get("rubric_version", "1.0") for h in hand_rows}
+    if hand_versions != {out["rubric"]}:
+        raise SystemExit(f"hand grades are rubric {sorted(hand_versions)}, rubric is {out['rubric']}: "
+                         "regrade the hand sample before comparing judges")
+    hand = {(h["model"], h["review_id"]): h for h in hand_rows}
     for path in sorted(RESULTS.glob("judge*_grades*.jsonl")):
         pairs = {"dev": [], "held_out": []}
         judge = None

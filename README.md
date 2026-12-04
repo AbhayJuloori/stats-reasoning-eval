@@ -105,8 +105,9 @@ answer and its clean twin are resampled together, because they are not independe
 - 5 of v2's 7 disagreements are clean controls: the review flagged a minor caveat (hand score 1)
   and the judge called it a false alarm (0). The clean-control yes/no question is the next thing
   to fix.
-- From here on, judge changes are tuned on dev only and scored once on held-out, which makes the
-  next held-out number a real holdout.
+- These held-out families have been seen during v2's design, so they cannot give an untouched
+  estimate for v2 or its successors. A clean holdout needs new case templates written after the
+  judge is frozen (stage 2). Until then, judge changes are tuned on dev and checked on held-out.
 
 ### Position bias (flawed vs corrected twin, both orders)
 
