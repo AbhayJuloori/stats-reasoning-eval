@@ -1,5 +1,10 @@
 # Review grading rubric
 
+Version: 1.0
+
+All stored hand grades and judge runs use this version. Any change to a rule gets a new version
+and a changelog line, and grades made under different versions are not pooled.
+
 Each model reviews one worked answer and replies with `VERDICT`, `ISSUE` and `FIX`.
 A grader (hand or LLM judge) sees the worked answer's answer key and the model's review,
 then gives one score.
@@ -42,3 +47,7 @@ What counts as naming the mechanism, per flaw type:
 grader that never saw the judge's scores (`results/draft_grades.jsonl`). The draft was then
 confirmed or changed by hand, row by row (`results/hand_grades.jsonl`, field `changed`).
 Judge agreement is reported against these grades with Cohen's kappa.
+
+## Changelog
+
+- 1.0 (2026-10-16): first version, used for the 80 hand-reviewed grades and both phi4:14b judge runs.
