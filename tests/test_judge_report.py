@@ -3,7 +3,8 @@ import json
 import pytest
 from sklearn.metrics import cohen_kappa_score
 
-from evalset.judge_report import FAMILIES, SPLIT, family, kappa, kappa_ci, make_split, reason, score_split
+from evalset.judge_report import (FAMILIES, SPLIT, case_id, family, kappa, kappa_ci, make_split, reason, report,
+                                  score_split)
 from evalset.sandbox import ROOT
 
 
@@ -58,3 +59,33 @@ def test_reason_formats():
     assert reason('```json\n{"score": 1, "reason": "partial"}\n```') == "partial"
     assert reason("NO.\n\nMisses the confounder.") == "NO. Misses the confounder."
     assert reason(None).startswith("(no judge call")
+
+
+def test_case_clusters_keep_clean_twin_together():
+    assert case_id("peeking_05_flawed") == case_id("peeking_05_clean") == "peeking_05"
+    # two clusters of identical items: every cluster resample has kappa 1 or one class, never in between
+    h = [0, 0, 0, 2, 2, 2]
+    lo, hi = kappa_ci(h, h, groups=["a", "a", "a", "b", "b", "b"])
+    assert lo == hi == 1.0
+
+
+def test_cluster_ci_is_wider_than_item_ci_for_correlated_items():
+    h = [0, 1, 2] * 6
+    j = [0, 1, 2, 0, 1, 2, 1, 2, 0] * 2
+    groups = [i // 3 for i in range(18)]  # each case contributes 3 reviews that agree or disagree together
+    item = kappa_ci(h, j)
+    clustered = kappa_ci(h, j, groups=groups)
+    assert clustered[1] - clustered[0] > item[1] - item[0]
+
+
+def test_report_skips_runs_graded_under_another_rubric(tmp_path, monkeypatch):
+    import evalset.judge_report as jr
+
+    (tmp_path / "hand_grades.jsonl").write_text(json.dumps(
+        {"model": "m", "review_id": "peeking_01_flawed", "planted": "peeking", "score": 2}) + "\n")
+    row = {"judge": "j", "model": "m", "review_id": "peeking_01_flawed", "planted": "peeking", "score": 2,
+           "rubric_version": "0.9"}
+    (tmp_path / "judge_grades_x.jsonl").write_text(json.dumps(row) + "\n")
+    monkeypatch.setattr(jr, "RESULTS", tmp_path)
+    rep = report(make_split())
+    assert "skipped" in rep["judges"]["judge_grades_x"]

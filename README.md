@@ -81,29 +81,32 @@ draft score with a one line reason from a second grader (an LLM that never saw t
 scores), and each draft was confirmed or changed by hand: 1 of 79 changed, plus 1 graded
 without a draft. Files: `results/draft_grades.jsonl`, `results/hand_grades.jsonl`.
 
-### Judge benchmark: dev and held-out flaw families
+### Judge benchmark: dev and held-out flaw families (retrospective)
 
-`python -m evalset.judge_report` (writes `results/judge_report.json`). Rubric version 1.0.
+`python -m evalset.judge_report` (writes `results/judge_report.json`). Rubric version 1.0; the report
+refuses to score a judge run graded under a different rubric version.
 Whole flaw families go to one side, clean controls included, so no case template is in both:
 held-out = leakage and peeking (seeded, `evalset/judge_split.json`), dev = the other three.
-Kappa 95% CIs are percentile bootstraps over items (2,000 resamples).
+Kappa 95% CIs are percentile bootstraps (2,000 resamples) over cases: all reviews of one worked
+answer and its clean twin are resampled together, because they are not independent.
 
-| judge run | split | n | raw agreement | Cohen's kappa (95% CI) | weighted kappa | disagreements |
+| judge run | split | n reviews (cases) | raw agreement | Cohen's kappa (95% CI) | weighted kappa | disagreements |
 |---|---|---|---|---|---|---|
-| phi4:14b v1 | dev | 46 | 0.674 | 0.523 (0.334–0.703) | 0.633 | 15 |
-| phi4:14b v1 | held-out | 34 | 0.618 | 0.456 (0.268–0.650) | 0.610 | 13 |
-| phi4:14b v2 | dev | 46 | 0.913 | 0.867 (0.731–0.967) | 0.893 | 4 |
-| phi4:14b v2 | held-out | 34 | 0.912 | 0.865 (0.703–1.000) | 0.895 | 3 |
+| phi4:14b v1 | dev | 46 (27) | 0.674 | 0.523 (0.322–0.703) | 0.633 | 15 |
+| phi4:14b v1 | held-out | 34 (22) | 0.618 | 0.456 (0.224–0.671) | 0.610 | 13 |
+| phi4:14b v2 | dev | 46 (27) | 0.913 | 0.867 (0.740–0.967) | 0.893 | 4 |
+| phi4:14b v2 | held-out | 34 (22) | 0.912 | 0.865 (0.713–1.000) | 0.895 | 3 |
 
-- v2 holds up on the held-out families: same kappa as on dev. With 34 items the interval is wide.
+- This is retrospective agreement, not a test on unseen families: the split was made after both
+  judge runs, and v2 was designed while looking at all five families. What it shows is that v2's
+  agreement is about the same on every family group; with 22 to 27 cases per side the intervals are wide.
 - v1's misses are mostly one direction: it scores partial reviews as missed (judge lower in 9 of
   12 multiple-comparisons and 7 of 13 leakage items).
 - 5 of v2's 7 disagreements are clean controls: the review flagged a minor caveat (hand score 1)
   and the judge called it a false alarm (0). The clean-control yes/no question is the next thing
-  to fix, on dev only.
-- Caveat: the split was made after both judge runs, and v2 was designed while looking at all
-  families, so for these two runs the held-out rows show consistency, not a clean holdout.
-  Judge changes from here on are tuned on dev and scored once on held-out.
+  to fix.
+- From here on, judge changes are tuned on dev only and scored once on held-out, which makes the
+  next held-out number a real holdout.
 
 ### Position bias (flawed vs corrected twin, both orders)
 

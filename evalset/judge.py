@@ -18,6 +18,7 @@ from evalset.sandbox import ROOT
 
 RESULTS = ROOT / "results"
 RUBRIC = (ROOT / "rubric" / "RUBRIC.md").read_text()
+RUBRIC_VERSION = re.search(r"^Version:\s*(\S+)", RUBRIC, re.M).group(1)
 
 GRADE_PROMPT = """You grade a model's review of a data science worked answer using this rubric.
 
@@ -100,7 +101,8 @@ def grade(judge):
                              {"role": "user", "content": prompt}], max_tokens=300)
         m = SCORE.search(reply["text"])
         row = {"judge": judge, "model": r["model"], "review_id": r["review_id"], "planted": r["planted"],
-               "verdict": r["verdict"], "score": int(m.group(1)) if m else None, "raw": reply["text"][-400:]}
+               "verdict": r["verdict"], "score": int(m.group(1)) if m else None, "raw": reply["text"][-400:],
+               "rubric_version": RUBRIC_VERSION}
         with out_path.open("a") as f:
             f.write(json.dumps(row) + "\n")
         print(f"{judge} {r['model']} {r['review_id']} verdict={r['verdict']} score={row['score']}", flush=True)
@@ -130,7 +132,8 @@ def grade_v2(judge):
         else:
             score = 2 if r["verdict"] != "FLAWED" else (0 if answer == "YES" else 1)
         row = {"judge": judge + " (v2)", "model": r["model"], "review_id": r["review_id"],
-               "planted": r["planted"], "verdict": r["verdict"], "score": score, "answer": answer, "raw": raw}
+               "planted": r["planted"], "verdict": r["verdict"], "score": score, "answer": answer, "raw": raw,
+               "rubric_version": RUBRIC_VERSION}
         with out_path.open("a") as f:
             f.write(json.dumps(row) + "\n")
         print(f"{judge} v2 {r['model']} {r['review_id']} verdict={r['verdict']} score={score}", flush=True)

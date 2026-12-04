@@ -51,3 +51,4 @@ Judge agreement is reported against these grades with Cohen's kappa.
 ## Changelog
 
 - 1.0 (2026-10-16): first version, used for the 80 hand-reviewed grades and both phi4:14b judge runs.
+  Judge rows record `rubric_version` from 2026-12-04 on; rows without it were graded under 1.0.

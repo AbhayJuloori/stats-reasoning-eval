@@ -20,8 +20,9 @@
         "n": 46,
         "raw_agreement": 0.674,
         "kappa": 0.523,
+        "n_cases": 27,
         "kappa_95ci": [
-          0.334,
+          0.322,
           0.703
         ],
         "weighted_kappa": 0.633,
@@ -178,9 +179,10 @@
         "n": 34,
         "raw_agreement": 0.618,
         "kappa": 0.456,
+        "n_cases": 22,
         "kappa_95ci": [
-          0.268,
-          0.65
+          0.224,
+          0.671
         ],
         "weighted_kappa": 0.61,
         "errors_by_type": {
@@ -317,8 +319,9 @@
         "n": 46,
         "raw_agreement": 0.913,
         "kappa": 0.867,
+        "n_cases": 27,
         "kappa_95ci": [
-          0.731,
+          0.74,
           0.967
         ],
         "weighted_kappa": 0.893,
@@ -387,8 +390,9 @@
         "n": 34,
         "raw_agreement": 0.912,
         "kappa": 0.865,
+        "n_cases": 22,
         "kappa_95ci": [
-          0.703,
+          0.713,
           1.0
         ],
         "weighted_kappa": 0.895,

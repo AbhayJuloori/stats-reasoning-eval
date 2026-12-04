@@ -45,13 +45,23 @@ def kappa(h, j):
     return float(cohen_kappa_score(h, j)) if len(set(h) | set(j)) > 1 else float("nan")
 
 
-def kappa_ci(h, j, n_boot=N_BOOT, seed=0):
-    """Percentile bootstrap over items. Resamples where kappa is undefined (one class) are dropped."""
+def case_id(review_id: str) -> str:
+    """'peeking_05_flawed' and 'peeking_05_clean' -> 'peeking_05': one worked answer and its clean twin."""
+    return review_id.rsplit("_", 1)[0]
+
+
+def kappa_ci(h, j, groups=None, n_boot=N_BOOT, seed=0):
+    """Percentile bootstrap. With groups, whole clusters are resampled (all reviews of one case and its clean
+    twin stay together), since reviews of the same worked answer are not independent. Resamples where kappa
+    is undefined (one class) are dropped."""
     rng = np.random.default_rng(seed)
     h, j = np.asarray(h), np.asarray(j)
+    groups = np.arange(len(h)) if groups is None else np.asarray(groups)
+    clusters = [np.flatnonzero(groups == g) for g in dict.fromkeys(groups.tolist())]
     ks = []
     for _ in range(n_boot):
-        idx = rng.integers(0, len(h), len(h))
+        pick = rng.integers(0, len(clusters), len(clusters))
+        idx = np.concatenate([clusters[c] for c in pick])
         k = kappa(h[idx], j[idx])
         if not np.isnan(k):
             ks.append(k)
@@ -86,7 +96,8 @@ def score_split(pairs: list[dict]) -> dict:
         "n": len(pairs),
         "raw_agreement": round(float(np.mean(np.array(h) == np.array(j))), 3),
         "kappa": round(kappa(h, j), 3),
-        "kappa_95ci": kappa_ci(h, j),
+        "n_cases": len({case_id(p["review_id"]) for p in pairs}),
+        "kappa_95ci": kappa_ci(h, j, [case_id(p["review_id"]) for p in pairs]),
         "weighted_kappa": round(float(cohen_kappa_score(h, j, weights="linear")), 3),
         "errors_by_type": dict(sorted(by_type.items())),
         "wrong": [{k: p[k] for k in ("model", "review_id", "planted", "hand", "judge", "judge_reason")}
@@ -100,7 +111,13 @@ def report(split: dict) -> dict:
     for path in sorted(RESULTS.glob("judge*_grades*.jsonl")):
         pairs = {"dev": [], "held_out": []}
         judge = None
-        for r in load(path):
+        rows = load(path)
+        # rows written before versioning carry no field; they were graded under 1.0 (see the rubric changelog)
+        versions = {r.get("rubric_version", "1.0") for r in rows}
+        if versions != {out["rubric"]}:
+            out["judges"][path.stem] = {"skipped": f"rubric version {sorted(versions)} != {out['rubric']}"}
+            continue
+        for r in rows:
             key = (r["model"], r["review_id"])
             if key not in hand or r.get("score") is None:
                 continue
@@ -120,15 +137,17 @@ def rubric_version() -> str:
 
 
 def table(rep: dict) -> str:
-    lines = ["| judge run | split | n | raw agreement | Cohen's kappa (95% CI) | weighted kappa | errors |",
+    lines = ["| judge run | split | n (cases) | raw agreement | Cohen's kappa (95% CI) | weighted kappa | errors |",
              "|---|---|---|---|---|---|---|"]
     for name, j in rep["judges"].items():
+        if "skipped" in j:
+            continue
         for side in ("dev", "held_out"):
             s = j[side]
             if not s["n"]:
                 continue
             ci = s["kappa_95ci"]
-            lines.append(f"| {name.replace('_grades_', ' ')} | {side.replace('_', '-')} | {s['n']} | "
+            lines.append(f"| {name.replace('_grades_', ' ')} | {side.replace('_', '-')} | {s['n']} ({s['n_cases']}) | "
                          f"{s['raw_agreement']} | {s['kappa']} ({ci[0]}–{ci[1]}) | {s['weighted_kappa']} | "
                          f"{len(s['wrong'])} |")
     return "\n".join(lines)
@@ -146,6 +165,9 @@ def main():
     print(f"rubric {rep['rubric']}; held-out families: {', '.join(split['held_out'])}\n")
     print(table(rep))
     for name, j in rep["judges"].items():
+        if "skipped" in j:
+            print(f"\n{name}: skipped, {j['skipped']}")
+            continue
         print(f"\n{name} held-out errors by type:", {t: f"{v['errors']}/{v['n']}" for t, v in
                                                      j["held_out"].get("errors_by_type", {}).items()})
         for w in j["held_out"].get("wrong", []):
