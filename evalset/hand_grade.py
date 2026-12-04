@@ -16,6 +16,7 @@ import json
 import random
 import textwrap
 
+from evalset.judge import RUBRIC_VERSION
 from evalset.sandbox import ROOT
 
 RESULTS = ROOT / "results"
@@ -82,7 +83,8 @@ def main():
             return
         if s == "s":
             continue
-        row = {"model": r["model"], "review_id": r["review_id"], "planted": r["planted"], "score": int(s)}
+        row = {"model": r["model"], "review_id": r["review_id"], "planted": r["planted"], "score": int(s),
+               "rubric_version": RUBRIC_VERSION}
         if draft:
             row.update(draft_score=draft["draft_score"], changed=int(s) != draft["draft_score"])
             note = input("note (optional, Enter to skip) > ").strip() if row["changed"] else ""

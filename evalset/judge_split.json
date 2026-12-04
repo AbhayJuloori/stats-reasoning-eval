@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "seed": 2026,
+  "held_out": [
+    "leakage",
+    "peeking"
+  ],
+  "dev": [
+    "multiple_comparisons",
+    "simpsons",
+    "wrong_test"
+  ]
+}
