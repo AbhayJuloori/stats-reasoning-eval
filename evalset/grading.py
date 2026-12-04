@@ -32,7 +32,11 @@ def last_number(text):
 
 
 def qrdata_correct(pred, gold, question_type):
-    """Same rule as QRData's eval.py, with the bare except narrowed."""
+    """Same rule as QRData's eval.py, with the bare except narrowed.
+
+    Kept as published for comparability: a gold answer of exactly 0 gives an empty
+    interval, so no prediction can match it.
+    """
     pred, gold = (pred or "").lower().strip(), gold.lower().strip()
     if question_type == "numerical":
         gold_f = float(gold[:-1]) / 100 if gold.endswith("%") else float(gold)
@@ -46,13 +50,13 @@ def qrdata_correct(pred, gold, question_type):
 
 def item_correct(pred_text, gold, tol):
     kind = tol["kind"]
-    if kind == "exact" and isinstance(gold, str):
+    if kind == "exact" and isinstance(gold, str) and not NUMBER.fullmatch(gold.strip()):
         return gold.lower().strip() in (pred_text or "").lower()
     pred = last_number(pred_text)
     if pred is None:
         return False
     if kind == "exact":
-        return round(pred) == round(float(gold))
+        return pred == float(gold)
     gold = float(gold)
     if kind == "pvalue":
         if gold < 0.001:

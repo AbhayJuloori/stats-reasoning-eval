@@ -38,6 +38,10 @@ def test_exact():
     assert item_correct("em2", "em2", {"kind": "exact"})
     assert item_correct("3", "3", {"kind": "exact"})
     assert not item_correct("4", "3", {"kind": "exact"})
+    # an exact count must not round: 2.4 is not 2
+    assert not item_correct("2.4", "2", {"kind": "exact"})
+    assert item_correct("2.0", "2", {"kind": "exact"})
+    assert not item_correct("13", "3", {"kind": "exact"})
 
 
 def test_verdict_parsing():
