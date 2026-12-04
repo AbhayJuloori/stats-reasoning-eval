@@ -1,5 +1,7 @@
 # Statistics reasoning eval set for LLMs
 
+[![CI](https://github.com/AbhayJuloori/stats-reasoning-eval/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/AbhayJuloori/stats-reasoning-eval/actions/workflows/ci.yml)
+
 An evaluation set for how well language models handle applied statistics: running the right
 test on real data, and spotting methodology mistakes in someone else's analysis. Built on two
 public sources, the [QRData](https://github.com/xxxiaol/QRData) benchmark sheets and the
