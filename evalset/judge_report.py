@@ -110,7 +110,14 @@ def score_split(pairs: list[dict]) -> dict:
     }
 
 
+def validate_split(split: dict) -> None:
+    dev, held = set(split["dev"]), set(split["held_out"])
+    if dev & held or (dev | held) != set(FAMILIES):
+        raise SystemExit(f"split must cover {sorted(FAMILIES)} exactly once: dev={sorted(dev)} held_out={sorted(held)}")
+
+
 def report(split: dict) -> dict:
+    validate_split(split)
     suffix = "" if rubric_version() == "1.0" else f"_rubric{rubric_version()}"
     hand_rows = load(RESULTS / f"hand_grades{suffix}.jsonl")
     out = {"split": split, "rubric": rubric_version(), "judges": {}}
@@ -128,6 +135,8 @@ def report(split: dict) -> dict:
         if versions != {out["rubric"]}:
             out["judges"][path.stem] = {"skipped": f"rubric version {sorted(versions)} != {out['rubric']}"}
             continue
+        scored = {(r["model"], r["review_id"]) for r in rows if r.get("score") is not None}
+        missing = sorted(f"{m} {rid}" for m, rid in hand if (m, rid) not in scored)
         for r in rows:
             key = (r["model"], r["review_id"])
             if key not in hand or r.get("score") is None:
@@ -137,7 +146,9 @@ def report(split: dict) -> dict:
             pairs[side].append({"model": r["model"], "review_id": r["review_id"], "planted": r["planted"],
                                 "hand": int(hand[key]["score"]), "judge": int(r["score"]),
                                 "judge_reason": reason(r.get("raw"))})
-        out["judges"][path.stem] = {"judge": judge, "dev": score_split(pairs["dev"]),
+        # hand-graded items the run has no parsed score for are excluded from agreement; report them
+        out["judges"][path.stem] = {"judge": judge, "hand_graded": len(hand), "scored": len(hand) - len(missing),
+                                    "excluded": missing, "dev": score_split(pairs["dev"]),
                                     "held_out": score_split(pairs["held_out"])}
     return out
 
@@ -153,6 +164,9 @@ def table(rep: dict) -> str:
     for name, j in rep["judges"].items():
         if "skipped" in j:
             continue
+        if j["excluded"]:
+            lines.append(f"| {name} | excluded: {len(j['excluded'])} of {j['hand_graded']} hand-graded items unscored |"
+                         " | | | | |")
         for side in ("dev", "held_out"):
             s = j[side]
             if not s["n"]:

@@ -114,3 +114,25 @@ def test_v2_rows_carry_the_rules_version_they_encode():
     from evalset.judge import V2_RULES_VERSION
 
     assert V2_RULES_VERSION == "1.0"  # bump with grade_v2's questions when the rubric changes
+
+
+def test_split_must_cover_every_family_once():
+    from evalset.judge_report import validate_split
+
+    with pytest.raises(SystemExit):
+        validate_split({"dev": ["peeking"], "held_out": ["peeking", "leakage"]})
+    with pytest.raises(SystemExit):
+        validate_split({"dev": [], "held_out": ["leakage"]})
+    validate_split(make_split())
+
+
+def test_report_counts_unscored_hand_items(tmp_path, monkeypatch):
+    import evalset.judge_report as jr
+
+    hand = [{"model": "m", "review_id": f"peeking_0{i}_flawed", "planted": "peeking", "score": 2} for i in (1, 2)]
+    (tmp_path / "hand_grades.jsonl").write_text("".join(json.dumps(h) + "\n" for h in hand))
+    row = {"judge": "j", "model": "m", "review_id": "peeking_01_flawed", "planted": "peeking", "score": 2}
+    (tmp_path / "judge_grades_x.jsonl").write_text(json.dumps(row) + "\n")
+    monkeypatch.setattr(jr, "RESULTS", tmp_path)
+    run = report(make_split())["judges"]["judge_grades_x"]
+    assert run["scored"] == 1 and run["excluded"] == ["m peeking_02_flawed"]

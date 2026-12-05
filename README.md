@@ -98,8 +98,9 @@ answer and its clean twin are resampled together, because they are not independe
 | phi4:14b v2 | held-out | 34 (22) | 0.912 | 0.865 (0.713–1.000) | 0.895 | 3 |
 
 - This is retrospective agreement, not a test on unseen families: the split was made after both
-  judge runs, and v2 was designed while looking at all five families. What it shows is that v2's
-  agreement is about the same on every family group; with 22 to 27 cases per side the intervals are wide.
+  judge runs, and v2 was designed while looking at all five families. What it shows is retrospective
+  agreement on these two pooled splits, about the same on each; with 22 to 27 cases per side the intervals
+  are wide. Both runs scored all 80 hand-graded items (none excluded).
 - v1 mostly scores lower than the hand grade: 9 of 12 multiple-comparisons items (all partial
   scored as missed) and 7 of 13 leakage items (6 partial scored as missed, 1 caught scored as partial).
 - 5 of v2's 7 disagreements are clean controls: the review flagged a minor caveat (hand score 1)

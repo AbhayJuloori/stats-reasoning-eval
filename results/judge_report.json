@@ -16,6 +16,9 @@
   "judges": {
     "judge_grades_ollama_phi4-14b": {
       "judge": "ollama/phi4:14b",
+      "hand_graded": 80,
+      "scored": 80,
+      "excluded": [],
       "dev": {
         "n": 46,
         "raw_agreement": 0.674,
@@ -315,6 +318,9 @@
     },
     "judge_v2_grades_ollama_phi4-14b": {
       "judge": "ollama/phi4:14b (v2)",
+      "hand_graded": 80,
+      "scored": 80,
+      "excluded": [],
       "dev": {
         "n": 46,
         "raw_agreement": 0.913,
