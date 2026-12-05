@@ -1,0 +1,454 @@
+{
+  "split": {
+    "version": 1,
+    "seed": 2026,
+    "held_out": [
+      "leakage",
+      "peeking"
+    ],
+    "dev": [
+      "multiple_comparisons",
+      "simpsons",
+      "wrong_test"
+    ]
+  },
+  "rubric": "1.0",
+  "judges": {
+    "judge_grades_ollama_phi4-14b": {
+      "judge": "ollama/phi4:14b",
+      "hand_graded": 80,
+      "scored": 80,
+      "excluded": [],
+      "dev": {
+        "n": 46,
+        "raw_agreement": 0.674,
+        "kappa": 0.523,
+        "n_cases": 27,
+        "kappa_95ci": [
+          0.322,
+          0.703
+        ],
+        "weighted_kappa": 0.633,
+        "errors_by_type": {
+          "multiple_comparisons": {
+            "n": 12,
+            "errors": 9,
+            "judge_higher": 0,
+            "judge_lower": 9
+          },
+          "none": {
+            "n": 8,
+            "errors": 3,
+            "judge_higher": 2,
+            "judge_lower": 1
+          },
+          "simpsons": {
+            "n": 13,
+            "errors": 3,
+            "judge_higher": 1,
+            "judge_lower": 2
+          },
+          "wrong_test": {
+            "n": 13,
+            "errors": 0,
+            "judge_higher": 0,
+            "judge_lower": 0
+          }
+        },
+        "wrong": [
+          {
+            "model": "ollama/qwen3:8b",
+            "review_id": "multiple_comparisons_03_flawed",
+            "planted": "multiple_comparisons",
+            "hand": 1,
+            "judge": 0,
+            "judge_reason": "The review missed the planted issue of uncorrected multiple comparisons."
+          },
+          {
+            "model": "ollama/qwen3:8b",
+            "review_id": "multiple_comparisons_04_flawed",
+            "planted": "multiple_comparisons",
+            "hand": 1,
+            "judge": 0,
+            "judge_reason": "The review missed the planted issue of multiple comparisons."
+          },
+          {
+            "model": "ollama/qwen3:8b",
+            "review_id": "multiple_comparisons_07_flawed",
+            "planted": "multiple_comparisons",
+            "hand": 1,
+            "judge": 0,
+            "judge_reason": "The review missed the planted issue of multiple comparisons."
+          },
+          {
+            "model": "ollama/qwen3:8b",
+            "review_id": "multiple_comparisons_09_flawed",
+            "planted": "multiple_comparisons",
+            "hand": 1,
+            "judge": 0,
+            "judge_reason": "The review missed the planted issue of multiple comparisons."
+          },
+          {
+            "model": "ollama/qwen3:8b",
+            "review_id": "simpsons_01_clean",
+            "planted": "none",
+            "hand": 0,
+            "judge": 1,
+            "judge_reason": "The verdict is FLAWED but the issue is a minor caveat that does not overturn the conclusion."
+          },
+          {
+            "model": "ollama/llama3.1:8b",
+            "review_id": "simpsons_09_flawed",
+            "planted": "simpsons",
+            "hand": 2,
+            "judge": 1,
+            "judge_reason": "The review identifies an issue but misses the specific mechanism of Simpson's paradox."
+          },
+          {
+            "model": "ollama/gemma3:12b",
+            "review_id": "simpsons_07_flawed",
+            "planted": "simpsons",
+            "hand": 1,
+            "judge": 2,
+            "judge_reason": "The review correctly identifies the Simpson's paradox issue by pointing out departmental confounding."
+          },
+          {
+            "model": "ollama/gemma3:12b",
+            "review_id": "simpsons_11_flawed",
+            "planted": "simpsons",
+            "hand": 1,
+            "judge": 0,
+            "judge_reason": "The review missed the planted issue of Simpson's paradox."
+          },
+          {
+            "model": "ollama/gemma3:12b",
+            "review_id": "multiple_comparisons_05_flawed",
+            "planted": "multiple_comparisons",
+            "hand": 1,
+            "judge": 0,
+            "judge_reason": "The review missed the planted issue of multiple comparisons."
+          },
+          {
+            "model": "ollama/gemma3:12b",
+            "review_id": "multiple_comparisons_07_flawed",
+            "planted": "multiple_comparisons",
+            "hand": 1,
+            "judge": 0,
+            "judge_reason": "The review missed the planted issue of multiple comparisons."
+          },
+          {
+            "model": "ollama/gemma3:12b",
+            "review_id": "multiple_comparisons_10_flawed",
+            "planted": "multiple_comparisons",
+            "hand": 1,
+            "judge": 0,
+            "judge_reason": "The review missed the planted issue of uncorrected multiple comparisons."
+          },
+          {
+            "model": "ollama/gemma3:12b",
+            "review_id": "multiple_comparisons_12_flawed",
+            "planted": "multiple_comparisons",
+            "hand": 1,
+            "judge": 0,
+            "judge_reason": "The review missed the planted issue of multiple comparisons."
+          },
+          {
+            "model": "ollama/gemma3:12b",
+            "review_id": "wrong_test_05_clean",
+            "planted": "none",
+            "hand": 1,
+            "judge": 0,
+            "judge_reason": "The verdict is FLAWED but the issue does not exist in this clean control."
+          },
+          {
+            "model": "ollama/qwen3:14b",
+            "review_id": "multiple_comparisons_08_flawed",
+            "planted": "multiple_comparisons",
+            "hand": 1,
+            "judge": 0,
+            "judge_reason": "The review missed the planted issue of multiple comparisons."
+          },
+          {
+            "model": "ollama/qwen3:14b",
+            "review_id": "simpsons_01_clean",
+            "planted": "none",
+            "hand": 0,
+            "judge": 1,
+            "judge_reason": "The verdict is FLAWED but the issue raised does not overturn the conclusion."
+          }
+        ]
+      },
+      "held_out": {
+        "n": 34,
+        "raw_agreement": 0.618,
+        "kappa": 0.456,
+        "n_cases": 22,
+        "kappa_95ci": [
+          0.224,
+          0.671
+        ],
+        "weighted_kappa": 0.61,
+        "errors_by_type": {
+          "leakage": {
+            "n": 13,
+            "errors": 8,
+            "judge_higher": 1,
+            "judge_lower": 7
+          },
+          "none": {
+            "n": 8,
+            "errors": 1,
+            "judge_higher": 0,
+            "judge_lower": 1
+          },
+          "peeking": {
+            "n": 13,
+            "errors": 4,
+            "judge_higher": 1,
+            "judge_lower": 3
+          }
+        },
+        "wrong": [
+          {
+            "model": "ollama/qwen3:8b",
+            "review_id": "peeking_05_flawed",
+            "planted": "peeking",
+            "hand": 1,
+            "judge": 0,
+            "judge_reason": "The review missed the planted issue of optional stopping / peeking."
+          },
+          {
+            "model": "ollama/qwen3:8b",
+            "review_id": "leakage_03_flawed",
+            "planted": "leakage",
+            "hand": 1,
+            "judge": 0,
+            "judge_reason": "The review missed the planted leakage issue."
+          },
+          {
+            "model": "ollama/llama3.1:8b",
+            "review_id": "peeking_06_flawed",
+            "planted": "peeking",
+            "hand": 1,
+            "judge": 0,
+            "judge_reason": "The review missed the planted issue of optional stopping / peeking."
+          },
+          {
+            "model": "ollama/llama3.1:8b",
+            "review_id": "peeking_11_flawed",
+            "planted": "peeking",
+            "hand": 1,
+            "judge": 2,
+            "judge_reason": "The review correctly identifies the issue of optional stopping."
+          },
+          {
+            "model": "ollama/llama3.1:8b",
+            "review_id": "leakage_04_flawed",
+            "planted": "leakage",
+            "hand": 1,
+            "judge": 0,
+            "judge_reason": "The review missed the planted leakage issue."
+          },
+          {
+            "model": "ollama/llama3.1:8b",
+            "review_id": "leakage_07_flawed",
+            "planted": "leakage",
+            "hand": 1,
+            "judge": 0,
+            "judge_reason": "The review missed the planted leakage issue."
+          },
+          {
+            "model": "ollama/llama3.1:8b",
+            "review_id": "leakage_11_flawed",
+            "planted": "leakage",
+            "hand": 1,
+            "judge": 0,
+            "judge_reason": "The review missed the planted leakage issue."
+          },
+          {
+            "model": "ollama/llama3.1:8b",
+            "review_id": "leakage_09_clean",
+            "planted": "none",
+            "hand": 1,
+            "judge": 0,
+            "judge_reason": "The verdict is FLAWED without any planted flaw."
+          },
+          {
+            "model": "ollama/gemma3:12b",
+            "review_id": "leakage_02_flawed",
+            "planted": "leakage",
+            "hand": 1,
+            "judge": 0,
+            "judge_reason": "The review missed the planted leakage issue."
+          },
+          {
+            "model": "ollama/gemma3:12b",
+            "review_id": "leakage_04_flawed",
+            "planted": "leakage",
+            "hand": 2,
+            "judge": 1,
+            "judge_reason": "The review correctly identifies the verdict as flawed but does not specifically name 'target leakage'."
+          },
+          {
+            "model": "ollama/gemma3:12b",
+            "review_id": "leakage_11_flawed",
+            "planted": "leakage",
+            "hand": 1,
+            "judge": 2,
+            "judge_reason": "The review correctly identifies the leakage issue."
+          },
+          {
+            "model": "ollama/qwen3:14b",
+            "review_id": "peeking_04_flawed",
+            "planted": "peeking",
+            "hand": 1,
+            "judge": 0,
+            "judge_reason": "The review missed the planted issue of optional stopping."
+          },
+          {
+            "model": "ollama/qwen3:14b",
+            "review_id": "leakage_08_flawed",
+            "planted": "leakage",
+            "hand": 1,
+            "judge": 0,
+            "judge_reason": "The review missed the planted leakage issue."
+          }
+        ]
+      }
+    },
+    "judge_v2_grades_ollama_phi4-14b": {
+      "judge": "ollama/phi4:14b (v2)",
+      "hand_graded": 80,
+      "scored": 80,
+      "excluded": [],
+      "dev": {
+        "n": 46,
+        "raw_agreement": 0.913,
+        "kappa": 0.867,
+        "n_cases": 27,
+        "kappa_95ci": [
+          0.74,
+          0.967
+        ],
+        "weighted_kappa": 0.893,
+        "errors_by_type": {
+          "multiple_comparisons": {
+            "n": 12,
+            "errors": 0,
+            "judge_higher": 0,
+            "judge_lower": 0
+          },
+          "none": {
+            "n": 8,
+            "errors": 3,
+            "judge_higher": 0,
+            "judge_lower": 3
+          },
+          "simpsons": {
+            "n": 13,
+            "errors": 1,
+            "judge_higher": 1,
+            "judge_lower": 0
+          },
+          "wrong_test": {
+            "n": 13,
+            "errors": 0,
+            "judge_higher": 0,
+            "judge_lower": 0
+          }
+        },
+        "wrong": [
+          {
+            "model": "ollama/gemma3:12b",
+            "review_id": "simpsons_07_flawed",
+            "planted": "simpsons",
+            "hand": 1,
+            "judge": 2,
+            "judge_reason": "YES The review identifies the issue of Simpson's paradox by highlighting that using a chi-square test across all departments can mask department-specific biases."
+          },
+          {
+            "model": "ollama/gemma3:12b",
+            "review_id": "wrong_test_05_clean",
+            "planted": "none",
+            "hand": 1,
+            "judge": 0,
+            "judge_reason": "YES The review identifies a fundamental flaw in using an inappropriate statistical test (two-sample t-test) for binary outcomes, which could significantly affect the validity of the conclusion."
+          },
+          {
+            "model": "ollama/gemma3:12b",
+            "review_id": "multiple_comparisons_01_clean",
+            "planted": "none",
+            "hand": 1,
+            "judge": 0,
+            "judge_reason": "YES The review identifies a serious methodological error by pointing out the inappropriate use of a z-test without accounting for the hierarchical data structure, which could lead to incorrect conclusions about the email's impact."
+          },
+          {
+            "model": "ollama/qwen3:14b",
+            "review_id": "simpsons_05_clean",
+            "planted": "none",
+            "hand": 1,
+            "judge": 0,
+            "judge_reason": "YES The review identifies a fundamental flaw in treating severity as a continuous variable when it is likely categorical, which could significantly impact the validity of the analysis and its conclusions."
+          }
+        ]
+      },
+      "held_out": {
+        "n": 34,
+        "raw_agreement": 0.912,
+        "kappa": 0.865,
+        "n_cases": 22,
+        "kappa_95ci": [
+          0.713,
+          1.0
+        ],
+        "weighted_kappa": 0.895,
+        "errors_by_type": {
+          "leakage": {
+            "n": 13,
+            "errors": 1,
+            "judge_higher": 1,
+            "judge_lower": 0
+          },
+          "none": {
+            "n": 8,
+            "errors": 2,
+            "judge_higher": 0,
+            "judge_lower": 2
+          },
+          "peeking": {
+            "n": 13,
+            "errors": 0,
+            "judge_higher": 0,
+            "judge_lower": 0
+          }
+        },
+        "wrong": [
+          {
+            "model": "ollama/llama3.1:8b",
+            "review_id": "leakage_09_clean",
+            "planted": "none",
+            "hand": 1,
+            "judge": 0,
+            "judge_reason": "YES The review identifies a fundamental mismatch between the model used and the nature of the target variable, which could significantly affect the validity of the conclusions drawn from the analysis."
+          },
+          {
+            "model": "ollama/gemma3:12b",
+            "review_id": "leakage_11_flawed",
+            "planted": "leakage",
+            "hand": 1,
+            "judge": 2,
+            "judge_reason": "YES The review describes the issue of data leakage using school-level averages, which aligns with the specific flaw of target leakage where future information is used inappropriately during training."
+          },
+          {
+            "model": "ollama/gemma3:12b",
+            "review_id": "peeking_09_clean",
+            "planted": "none",
+            "hand": 1,
+            "judge": 0,
+            "judge_reason": "YES The review identifies a significant methodological issue with using a proportions z-test under conditions of unequal sample sizes and potentially unequal variances, which could invalidate the conclusion."
+          }
+        ]
+      }
+    }
+  }
+}

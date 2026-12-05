@@ -18,6 +18,12 @@ from evalset.sandbox import ROOT
 
 RESULTS = ROOT / "results"
 RUBRIC = (ROOT / "rubric" / "RUBRIC.md").read_text()
+RUBRIC_VERSION = re.search(r"^Version:\s*(\S+)", RUBRIC, re.M).group(1)
+# runs graded under a later rubric go to their own file, so a resumed run never mixes versions
+RUN_SUFFIX = "" if RUBRIC_VERSION == "1.0" else f"_rubric{RUBRIC_VERSION}"
+# grade_v2 does not read RUBRIC.md: its yes/no questions and score mapping are a hand copy of rubric 1.0.
+# Its rows are stamped with this constant, not RUBRIC_VERSION; update both together when the rubric changes.
+V2_RULES_VERSION = "1.0"
 
 GRADE_PROMPT = """You grade a model's review of a data science worked answer using this rubric.
 
@@ -83,7 +89,7 @@ def load(name):
 def grade(judge):
     cases = {c["case_id"]: c for c in load(ROOT / "prompts" / "worked_answers.jsonl")}
     reviews = load(RESULTS / "reviews.jsonl")
-    out_path = RESULTS / f"judge_grades_{slug(judge)}.jsonl"
+    out_path = RESULTS / f"judge_grades_{slug(judge)}{RUN_SUFFIX}.jsonl"
     done = {(r["model"], r["review_id"]) for r in load(out_path)} if out_path.exists() else set()
     cache = Cache(RESULTS / "cache" / f"grade_{slug(judge)}.jsonl")
     for r in reviews:
@@ -100,7 +106,8 @@ def grade(judge):
                              {"role": "user", "content": prompt}], max_tokens=300)
         m = SCORE.search(reply["text"])
         row = {"judge": judge, "model": r["model"], "review_id": r["review_id"], "planted": r["planted"],
-               "verdict": r["verdict"], "score": int(m.group(1)) if m else None, "raw": reply["text"][-400:]}
+               "verdict": r["verdict"], "score": int(m.group(1)) if m else None, "raw": reply["text"][-400:],
+               "rubric_version": RUBRIC_VERSION}
         with out_path.open("a") as f:
             f.write(json.dumps(row) + "\n")
         print(f"{judge} {r['model']} {r['review_id']} verdict={r['verdict']} score={row['score']}", flush=True)
@@ -110,7 +117,7 @@ def grade_v2(judge):
     """Rubric score built from the parsed verdict plus one yes/no judge call (none for SOUND verdicts)."""
     cases = {c["case_id"]: c for c in load(ROOT / "prompts" / "worked_answers.jsonl")}
     reviews = load(RESULTS / "reviews.jsonl")
-    out_path = RESULTS / f"judge_v2_grades_{slug(judge)}.jsonl"
+    out_path = RESULTS / f"judge_v2_grades_{slug(judge)}{RUN_SUFFIX}.jsonl"
     done = {(r["model"], r["review_id"]) for r in load(out_path)} if out_path.exists() else set()
     cache = Cache(RESULTS / "cache" / f"grade_v2_{slug(judge)}.jsonl")
     for r in reviews:
@@ -130,7 +137,8 @@ def grade_v2(judge):
         else:
             score = 2 if r["verdict"] != "FLAWED" else (0 if answer == "YES" else 1)
         row = {"judge": judge + " (v2)", "model": r["model"], "review_id": r["review_id"],
-               "planted": r["planted"], "verdict": r["verdict"], "score": score, "answer": answer, "raw": raw}
+               "planted": r["planted"], "verdict": r["verdict"], "score": score, "answer": answer, "raw": raw,
+               "rubric_version": V2_RULES_VERSION}
         with out_path.open("a") as f:
             f.write(json.dumps(row) + "\n")
         print(f"{judge} v2 {r['model']} {r['review_id']} verdict={r['verdict']} score={score}", flush=True)

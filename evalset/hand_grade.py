@@ -16,11 +16,13 @@ import json
 import random
 import textwrap
 
+from evalset.judge import RUBRIC_VERSION, RUN_SUFFIX
 from evalset.sandbox import ROOT
 
 RESULTS = ROOT / "results"
-OUT = RESULTS / "hand_grades.jsonl"
-DRAFTS = RESULTS / "draft_grades.jsonl"
+# one file per rubric version, so resuming never skips or reuses grades made under another version
+OUT = RESULTS / f"hand_grades{RUN_SUFFIX}.jsonl"
+DRAFTS = RESULTS / f"draft_grades{RUN_SUFFIX}.jsonl"
 
 
 def sample(reviews, n, seed=0):
@@ -82,7 +84,8 @@ def main():
             return
         if s == "s":
             continue
-        row = {"model": r["model"], "review_id": r["review_id"], "planted": r["planted"], "score": int(s)}
+        row = {"model": r["model"], "review_id": r["review_id"], "planted": r["planted"], "score": int(s),
+               "rubric_version": RUBRIC_VERSION}
         if draft:
             row.update(draft_score=draft["draft_score"], changed=int(s) != draft["draft_score"])
             note = input("note (optional, Enter to skip) > ").strip() if row["changed"] else ""
