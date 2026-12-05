@@ -136,3 +136,46 @@ def test_report_counts_unscored_hand_items(tmp_path, monkeypatch):
     monkeypatch.setattr(jr, "RESULTS", tmp_path)
     run = report(make_split())["judges"]["judge_grades_x"]
     assert run["scored"] == 1 and run["excluded"] == ["m peeking_02_flawed"]
+
+
+def _rep(kappa=0.86, raw=0.9, scored=80):
+    side = {"n": 40, "kappa": kappa, "raw_agreement": raw}
+    return {"rubric": "1.0", "judges": {"judge_v2_x": {"scored": scored, "dev": dict(side), "held_out": dict(side)}}}
+
+
+def test_regression_check_passes_unchanged_and_small_moves():
+    from evalset.judge_report import baseline_of, check
+
+    base = baseline_of(_rep())
+    assert check(_rep(), base) == []
+    assert check(_rep(kappa=0.82), base) == []  # within 0.05
+    assert check(_rep(kappa=0.81, raw=0.85), base) == []  # exactly 0.05 is allowed despite float error
+
+
+def test_regression_check_fails_on_drops_lost_items_and_missing_runs():
+    from evalset.judge_report import baseline_of, check
+
+    base = baseline_of(_rep())
+    fails = check(_rep(kappa=0.80), base)
+    assert len(fails) == 2 and all("kappa" in f for f in fails)  # dev and held-out
+    assert any("scored 70" in f for f in check(_rep(scored=70), base))
+    assert any("raw_agreement" in f for f in check(_rep(raw=0.8), base))
+    assert any("missing" in f for f in check({"rubric": "1.0", "judges": {}}, base))
+    assert any("rubric" in f for f in check({**_rep(), "rubric": "1.1"}, base))
+
+
+def test_invalid_judge_scores_are_reported(tmp_path, monkeypatch):
+    import evalset.judge_report as jr
+
+    rows = [{"score": 2}, {"score": None}, {"score": 3}, {"score": "1"}, {}]
+    (tmp_path / "judge_grades_x.jsonl").write_text("".join(json.dumps(r) + "\n" for r in rows))
+    monkeypatch.setattr(jr, "RESULTS", tmp_path)
+    assert jr.invalid_scores() == ["judge_grades_x.jsonl:2 score None", "judge_grades_x.jsonl:3 score 3",
+                                   "judge_grades_x.jsonl:4 score '1'", "judge_grades_x.jsonl:5 score None"]
+
+
+def test_committed_results_meet_the_committed_baseline():
+    from evalset.judge_report import BASELINE, check, invalid_scores, make_split, report
+
+    assert invalid_scores() == []
+    assert check(report(json.loads(SPLIT.read_text())), json.loads(BASELINE.read_text())) == []

@@ -97,6 +97,13 @@ answer and its clean twin are resampled together, because they are not independe
 | phi4:14b v2 | dev | 46 (27) | 0.913 | 0.867 (0.740–0.967) | 0.893 | 4 |
 | phi4:14b v2 | held-out | 34 (22) | 0.912 | 0.865 (0.713–1.000) | 0.895 | 3 |
 
+**Regression check.** `python -m evalset.judge_report --check` recomputes this report from the
+committed judge and hand-grade files and compares it with `evalset/judge_baseline.json`. It exits 1
+if a judge row has a score other than 0, 1 or 2, including an unparsed (null) score. It also exits 1 if a baseline run is
+missing or scores fewer hand-graded items, or if kappa or raw agreement on either split falls more
+than 0.05 below baseline. CI runs it after the tests. A deliberate rubric or judge change refreshes
+the numbers with `--write-baseline`. No model is called.
+
 - This is retrospective agreement, not a test on unseen families: the split was made after both
   judge runs, and v2 was designed while looking at all five families. What it shows is retrospective
   agreement on these two pooled splits, about the same on each; with 22 to 27 cases per side the intervals

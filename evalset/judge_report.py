@@ -178,14 +178,73 @@ def table(rep: dict) -> str:
     return "\n".join(lines)
 
 
+BASELINE = ROOT / "evalset" / "judge_baseline.json"
+TOLERANCE = 0.05  # largest allowed drop in kappa or raw agreement before the check fails
+VALID_SCORES = {0, 1, 2}  # a null or missing score is a judge reply that did not parse
+
+
+def baseline_of(rep: dict) -> dict:
+    """The numbers the regression check holds each judge run to."""
+    out = {"rubric": rep["rubric"], "tolerance": TOLERANCE, "runs": {}}
+    for name, j in rep["judges"].items():
+        if "skipped" in j:
+            continue
+        out["runs"][name] = {"scored": j["scored"], **{
+            side: {"n": j[side]["n"], "kappa": j[side]["kappa"], "raw_agreement": j[side]["raw_agreement"]}
+            for side in ("dev", "held_out")}}
+    return out
+
+
+def invalid_scores() -> list[str]:
+    """Judge rows whose score is not 0, 1 or 2 (null or missing means the reply did not parse)."""
+    bad = []
+    for path in sorted(RESULTS.glob("judge*_grades*.jsonl")):
+        for i, r in enumerate(load(path), 1):
+            if r.get("score") not in VALID_SCORES:
+                bad.append(f"{path.name}:{i} score {r.get('score')!r}")
+    return bad
+
+
+def check(rep: dict, base: dict) -> list[str]:
+    """Failures against the baseline: a run dropped, scored fewer items, or lost agreement beyond tolerance."""
+    tol = base.get("tolerance", TOLERANCE)
+    fails = []
+    if rep["rubric"] != base["rubric"]:
+        fails.append(f"rubric {rep['rubric']} != baseline {base['rubric']}: write a new baseline with the regrade")
+    for name, b in base["runs"].items():
+        j = rep["judges"].get(name)
+        if j is None or "skipped" in j:
+            fails.append(f"{name}: missing or skipped ({(j or {}).get('skipped', 'no results file')})")
+            continue
+        if j["scored"] < b["scored"]:
+            fails.append(f"{name}: scored {j['scored']} hand-graded items, baseline {b['scored']}")
+        for side in ("dev", "held_out"):
+            for metric in ("kappa", "raw_agreement"):
+                old, new = b[side][metric], j[side][metric]
+                if old is not None and (new is None or round(old - new, 6) > tol):
+                    fails.append(f"{name} {side} {metric}: {new} vs baseline {old} (tolerance {tol})")
+    return fails
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--make-split", action="store_true")
+    ap.add_argument("--check", action="store_true",
+                    help="recompute and exit 1 if agreement drops below evalset/judge_baseline.json")
+    ap.add_argument("--write-baseline", action="store_true", help="store the current numbers as the baseline")
     a = ap.parse_args()
     if a.make_split or not SPLIT.exists():
         SPLIT.write_text(json.dumps(make_split(), indent=2) + "\n")
     split = json.loads(SPLIT.read_text())
     rep = report(split)
+    if a.check:
+        fails = [f"invalid judge score: {b}" for b in invalid_scores()] + check(rep, json.loads(BASELINE.read_text()))
+        for f in fails:
+            print(f"FAIL {f}")
+        print(f"judge regression check: {len(fails)} failure(s)" if fails else "judge regression check: OK")
+        raise SystemExit(1 if fails else 0)
+    if a.write_baseline:
+        BASELINE.write_text(json.dumps(baseline_of(rep), indent=2) + "\n")
     OUT.write_text(json.dumps(rep, indent=2, allow_nan=False) + "\n")
     print(f"rubric {rep['rubric']}; held-out families: {', '.join(split['held_out'])}\n")
     print(table(rep))
