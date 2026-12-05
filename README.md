@@ -81,6 +81,27 @@ draft score with a one line reason from a second grader (an LLM that never saw t
 scores), and each draft was confirmed or changed by hand: 1 of 79 changed, plus 1 graded
 without a draft. Files: `results/draft_grades.jsonl`, `results/hand_grades.jsonl`.
 
+### Hillstrom email experiment readout
+
+`python -m evalset.hillstrom_readout` (writes `results/hillstrom_readout.json`) is the reference
+analysis for the Hillstrom data. It does what several planted flaws get wrong. The denominator is
+every customer assigned to an arm (intent to treat), not only visitors. Both email arms are compared
+with No E-Mail on all three metrics, with Holm-adjusted p-values across those 6 tests. A chi-square
+test checks the arm sizes against the design's equal split.
+
+64,000 customers; arm sizes 21,306 / 21,307 / 21,387 (sample ratio p = 0.904). Differences vs No
+E-Mail with 95% intervals:
+
+| arm | visit rate | conversion rate | spend per customer | spend per 1,000 emails |
+|---|---|---|---|---|
+| Mens E-Mail | +7.66 pts (7.00 to 8.32) | +0.68 pts (0.50 to 0.86) | +$0.770 (0.485 to 1.055) | +$770 ($485 to $1,055) |
+| Womens E-Mail | +4.52 pts (3.89 to 5.16) | +0.31 pts (0.15 to 0.47) | +$0.424 (0.169 to 0.680) | +$424 ($169 to $680) |
+
+All six differences hold after Holm adjustment (largest adjusted p = 0.0011). At 100% margin an
+email breaks even below $0.77 (mens) or $0.42 (womens) per send; `--margin` scales that. Among past
+men's-line buyers the womens email's spend lift is not distinguishable from zero (+$0.26, -0.12 to
+0.63), while the mens email adds $0.90 (0.46 to 1.33).
+
 ### Judge benchmark: dev and held-out flaw families (retrospective)
 
 `python -m evalset.judge_report` (writes `results/judge_report.json`). Rubric version 1.0; the report
