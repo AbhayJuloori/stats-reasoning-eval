@@ -100,8 +100,8 @@ answer and its clean twin are resampled together, because they are not independe
 - This is retrospective agreement, not a test on unseen families: the split was made after both
   judge runs, and v2 was designed while looking at all five families. What it shows is that v2's
   agreement is about the same on every family group; with 22 to 27 cases per side the intervals are wide.
-- v1's misses are mostly one direction: it scores partial reviews as missed (judge lower in 9 of
-  12 multiple-comparisons and 7 of 13 leakage items).
+- v1 mostly scores lower than the hand grade: 9 of 12 multiple-comparisons items (all partial
+  scored as missed) and 7 of 13 leakage items (6 partial scored as missed, 1 caught scored as partial).
 - 5 of v2's 7 disagreements are clean controls: the review flagged a minor caveat (hand score 1)
   and the judge called it a false alarm (0). The clean-control yes/no question is the next thing
   to fix.

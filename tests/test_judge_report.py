@@ -100,3 +100,17 @@ def test_report_refuses_hand_grades_from_another_rubric(tmp_path, monkeypatch):
     monkeypatch.setattr(jr, "RESULTS", tmp_path)
     with pytest.raises(SystemExit):
         report(make_split())
+
+
+def test_single_label_split_writes_null_kappa_not_nan():
+    pairs = [{"model": "m", "review_id": f"peeking_0{i}_flawed", "planted": "peeking", "hand": 2, "judge": 2,
+              "judge_reason": ""} for i in range(3)]
+    s = score_split(pairs)
+    assert s["kappa"] is None and s["weighted_kappa"] is None
+    json.dumps(s, allow_nan=False)  # strict JSON
+
+
+def test_v2_rows_carry_the_rules_version_they_encode():
+    from evalset.judge import V2_RULES_VERSION
+
+    assert V2_RULES_VERSION == "1.0"  # bump with grade_v2's questions when the rubric changes

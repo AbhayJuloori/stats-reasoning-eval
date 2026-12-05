@@ -80,6 +80,11 @@ def reason(raw: str | None) -> str:
     return text[:240] if text else "(no judge call: scored in code from the verdict)"
 
 
+def _num(x):
+    """Round, and write undefined kappa (both graders used one label) as null: strict JSON has no NaN."""
+    return None if x is None or np.isnan(x) else round(float(x), 3)
+
+
 def score_split(pairs: list[dict]) -> dict:
     if not pairs:
         return {"n": 0}
@@ -95,10 +100,10 @@ def score_split(pairs: list[dict]) -> dict:
     return {
         "n": len(pairs),
         "raw_agreement": round(float(np.mean(np.array(h) == np.array(j))), 3),
-        "kappa": round(kappa(h, j), 3),
+        "kappa": _num(kappa(h, j)),
         "n_cases": len({case_id(p["review_id"]) for p in pairs}),
         "kappa_95ci": kappa_ci(h, j, [case_id(p["review_id"]) for p in pairs]),
-        "weighted_kappa": round(float(cohen_kappa_score(h, j, weights="linear")), 3),
+        "weighted_kappa": _num(float(cohen_kappa_score(h, j, weights="linear"))) if len(set(h) | set(j)) > 1 else None,
         "errors_by_type": dict(sorted(by_type.items())),
         "wrong": [{k: p[k] for k in ("model", "review_id", "planted", "hand", "judge", "judge_reason")}
                   for p in pairs if p["judge"] != p["hand"]],
@@ -106,7 +111,8 @@ def score_split(pairs: list[dict]) -> dict:
 
 
 def report(split: dict) -> dict:
-    hand_rows = load(RESULTS / "hand_grades.jsonl")
+    suffix = "" if rubric_version() == "1.0" else f"_rubric{rubric_version()}"
+    hand_rows = load(RESULTS / f"hand_grades{suffix}.jsonl")
     out = {"split": split, "rubric": rubric_version(), "judges": {}}
     hand_versions = {h.get("rubric_version", "1.0") for h in hand_rows}
     if hand_versions != {out["rubric"]}:
@@ -166,7 +172,7 @@ def main():
         SPLIT.write_text(json.dumps(make_split(), indent=2) + "\n")
     split = json.loads(SPLIT.read_text())
     rep = report(split)
-    OUT.write_text(json.dumps(rep, indent=2) + "\n")
+    OUT.write_text(json.dumps(rep, indent=2, allow_nan=False) + "\n")
     print(f"rubric {rep['rubric']}; held-out families: {', '.join(split['held_out'])}\n")
     print(table(rep))
     for name, j in rep["judges"].items():

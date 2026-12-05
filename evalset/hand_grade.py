@@ -16,12 +16,13 @@ import json
 import random
 import textwrap
 
-from evalset.judge import RUBRIC_VERSION
+from evalset.judge import RUBRIC_VERSION, RUN_SUFFIX
 from evalset.sandbox import ROOT
 
 RESULTS = ROOT / "results"
-OUT = RESULTS / "hand_grades.jsonl"
-DRAFTS = RESULTS / "draft_grades.jsonl"
+# one file per rubric version, so resuming never skips or reuses grades made under another version
+OUT = RESULTS / f"hand_grades{RUN_SUFFIX}.jsonl"
+DRAFTS = RESULTS / f"draft_grades{RUN_SUFFIX}.jsonl"
 
 
 def sample(reviews, n, seed=0):

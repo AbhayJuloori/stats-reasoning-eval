@@ -21,6 +21,9 @@ RUBRIC = (ROOT / "rubric" / "RUBRIC.md").read_text()
 RUBRIC_VERSION = re.search(r"^Version:\s*(\S+)", RUBRIC, re.M).group(1)
 # runs graded under a later rubric go to their own file, so a resumed run never mixes versions
 RUN_SUFFIX = "" if RUBRIC_VERSION == "1.0" else f"_rubric{RUBRIC_VERSION}"
+# grade_v2 does not read RUBRIC.md: its yes/no questions and score mapping are a hand copy of rubric 1.0.
+# Its rows are stamped with this constant, not RUBRIC_VERSION; update both together when the rubric changes.
+V2_RULES_VERSION = "1.0"
 
 GRADE_PROMPT = """You grade a model's review of a data science worked answer using this rubric.
 
@@ -135,7 +138,7 @@ def grade_v2(judge):
             score = 2 if r["verdict"] != "FLAWED" else (0 if answer == "YES" else 1)
         row = {"judge": judge + " (v2)", "model": r["model"], "review_id": r["review_id"],
                "planted": r["planted"], "verdict": r["verdict"], "score": score, "answer": answer, "raw": raw,
-               "rubric_version": RUBRIC_VERSION}
+               "rubric_version": V2_RULES_VERSION}
         with out_path.open("a") as f:
             f.write(json.dumps(row) + "\n")
         print(f"{judge} v2 {r['model']} {r['review_id']} verdict={r['verdict']} score={score}", flush=True)
