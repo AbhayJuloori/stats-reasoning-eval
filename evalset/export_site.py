@@ -13,6 +13,23 @@ RESULTS = ROOT / "results"
 JUDGE = "ollama/phi4:14b"
 
 
+
+def judge_split():
+    """Dev / held-out flaw-family kappa per judge version, from results/judge_report.json."""
+    path = ROOT / "results" / "judge_report.json"
+    if not path.exists():
+        return None
+    rep = json.loads(path.read_text())
+    out = {"held_out_families": rep.get("split", {}).get("held_out")}
+    for name, run in rep["judges"].items():
+        if "held_out" not in run:
+            continue
+        ver = "v2" if name.startswith("judge_v2") else "v1"
+        out[ver] = {s: {"kappa": run[s]["kappa"], "ci": run[s].get("kappa_95ci"), "n": run[s]["n"]}
+                    for s in ("dev", "held_out")}
+    return out
+
+
 def issue_and_fix(text):
     def grab(label):
         m = re.search(rf"{label}\s*[:\-]\s*\**\s*(.*?)(?:\n\s*\**\s*(?:ISSUE|FIX|VERDICT)\b|\Z)", text or "", re.S | re.I)
@@ -58,6 +75,7 @@ def main():
         "skills": skills,
         "n_hand": len(hand),
         "cases": site_cases,
+        "judge_split": judge_split(),
     }
     (ROOT / "docs").mkdir(exist_ok=True)
     (ROOT / "docs" / "data.json").write_text(json.dumps(out))
