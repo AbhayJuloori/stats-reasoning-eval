@@ -149,6 +149,7 @@ def test_regression_check_passes_unchanged_and_small_moves():
     base = baseline_of(_rep())
     assert check(_rep(), base) == []
     assert check(_rep(kappa=0.82), base) == []  # within 0.05
+    assert check(_rep(kappa=0.81, raw=0.85), base) == []  # exactly 0.05 is allowed despite float error
 
 
 def test_regression_check_fails_on_drops_lost_items_and_missing_runs():
@@ -166,10 +167,11 @@ def test_regression_check_fails_on_drops_lost_items_and_missing_runs():
 def test_invalid_judge_scores_are_reported(tmp_path, monkeypatch):
     import evalset.judge_report as jr
 
-    rows = [{"score": 2}, {"score": None}, {"score": 3}, {"score": "1"}]
+    rows = [{"score": 2}, {"score": None}, {"score": 3}, {"score": "1"}, {}]
     (tmp_path / "judge_grades_x.jsonl").write_text("".join(json.dumps(r) + "\n" for r in rows))
     monkeypatch.setattr(jr, "RESULTS", tmp_path)
-    assert jr.invalid_scores() == ["judge_grades_x.jsonl:3 score 3", "judge_grades_x.jsonl:4 score '1'"]
+    assert jr.invalid_scores() == ["judge_grades_x.jsonl:2 score None", "judge_grades_x.jsonl:3 score 3",
+                                   "judge_grades_x.jsonl:4 score '1'", "judge_grades_x.jsonl:5 score None"]
 
 
 def test_committed_results_meet_the_committed_baseline():

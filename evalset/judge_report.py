@@ -180,7 +180,7 @@ def table(rep: dict) -> str:
 
 BASELINE = ROOT / "evalset" / "judge_baseline.json"
 TOLERANCE = 0.05  # largest allowed drop in kappa or raw agreement before the check fails
-VALID_SCORES = {0, 1, 2, None}  # None: the judge reply did not parse; reported as excluded
+VALID_SCORES = {0, 1, 2}  # a null or missing score is a judge reply that did not parse
 
 
 def baseline_of(rep: dict) -> dict:
@@ -196,7 +196,7 @@ def baseline_of(rep: dict) -> dict:
 
 
 def invalid_scores() -> list[str]:
-    """Judge rows whose score is not 0, 1, 2 or unparsed."""
+    """Judge rows whose score is not 0, 1 or 2 (null or missing means the reply did not parse)."""
     bad = []
     for path in sorted(RESULTS.glob("judge*_grades*.jsonl")):
         for i, r in enumerate(load(path), 1):
@@ -221,7 +221,7 @@ def check(rep: dict, base: dict) -> list[str]:
         for side in ("dev", "held_out"):
             for metric in ("kappa", "raw_agreement"):
                 old, new = b[side][metric], j[side][metric]
-                if old is not None and (new is None or new < old - tol):
+                if old is not None and (new is None or round(old - new, 6) > tol):
                     fails.append(f"{name} {side} {metric}: {new} vs baseline {old} (tolerance {tol})")
     return fails
 

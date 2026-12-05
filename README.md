@@ -99,7 +99,7 @@ answer and its clean twin are resampled together, because they are not independe
 
 **Regression check.** `python -m evalset.judge_report --check` recomputes this report from the
 committed judge and hand-grade files and compares it with `evalset/judge_baseline.json`. It exits 1
-if a judge row has a score other than 0, 1, 2 or unparsed. It also exits 1 if a baseline run is
+if a judge row has a score other than 0, 1 or 2, including an unparsed (null) score. It also exits 1 if a baseline run is
 missing or scores fewer hand-graded items, or if kappa or raw agreement on either split falls more
 than 0.05 below baseline. CI runs it after the tests. A deliberate rubric or judge change refreshes
 the numbers with `--write-baseline`. No model is called.
